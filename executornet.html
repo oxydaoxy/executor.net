@@ -3,669 +3,502 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>executor.net</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<title>QREN // Script Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #080808;
-    --surface: #0f0f0f;
-    --border: #1e1e1e;
-    --accent: #e8ff47;
-    --accent2: #47c8ff;
-    --accent3: #ff6b47;
-    --text: #f0f0f0;
-    --muted: #555;
-    --card: #111;
+  :root{
+    --bg: #07070a;
+    --bg-soft: #0d0d12;
+    --surface: #131319;
+    --surface-2: #191921;
+    --line: #232330;
+    --line-bright: #33333f;
+    --gold: #d4af6a;
+    --gold-bright: #f2d29b;
+    --gold-dim: #7a6339;
+    --text: #eceae4;
+    --text-dim: #96939e;
+    --text-faint: #55535e;
+    --ok: #7fd9a8;
+    --radius: 3px;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
 
-  body {
-    background: var(--bg);
+  body{
+    background:
+      linear-gradient(rgba(212,175,106,0.028) 1px, transparent 1px) 0 0 / 100% 34px,
+      radial-gradient(ellipse 1000px 500px at 12% -8%, rgba(212,175,106,0.08), transparent 55%),
+      radial-gradient(ellipse 800px 600px at 105% 5%, rgba(90,70,180,0.06), transparent 55%),
+      var(--bg);
     color: var(--text);
-    font-family: 'DM Mono', monospace;
+    font-family: 'Inter', sans-serif;
     min-height: 100vh;
-    overflow-x: hidden;
   }
 
-  /* noise overlay */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.4;
+  ::selection{ background: rgba(212,175,106,0.35); color:#fff; }
+  a{ color: inherit; text-decoration:none; }
+
+  header{
+    position: sticky; top:0; z-index: 50;
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 20px;
+    padding: 14px 40px;
+    background: rgba(7,7,10,0.8);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--line);
   }
 
-  header {
-    position: relative;
-    z-index: 10;
-    padding: 20px 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    background: rgba(8,8,8,0.8);
-    backdrop-filter: blur(10px);
-    position: sticky;
-    top: 0;
+  .brand{ display:flex; align-items:center; gap:11px; }
+
+  .brand-mark{
+    width:34px; height:34px; border-radius: 7px;
+    background: linear-gradient(155deg, var(--gold-bright), var(--gold-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono'; font-weight:700; color:#0a0a0f; font-size:15px;
+    box-shadow: 0 4px 16px rgba(212,175,106,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
   }
 
-  .logo {
-    font-family: 'Syne', sans-serif;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
+  .brand-text{ font-family:'Sora'; font-weight:700; font-size:17px; letter-spacing:-0.2px; line-height:1.15; }
+  .brand-text span{ color: var(--gold); }
+  .brand-sub{ font-size:9.5px; letter-spacing:2.2px; color:var(--text-faint); text-transform:uppercase; font-family:'JetBrains Mono'; }
+
+  .header-right{ display:flex; align-items:center; gap:14px; flex:1; justify-content:flex-end; }
+  .social-row{ display:flex; align-items:center; gap:8px; }
+
+  .social-btn{
+    width: 36px; height:36px;
+    display:flex; align-items:center; justify-content:center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-dim);
+    transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .social-btn svg{ width:17px; height:17px; }
+  .social-btn.yt:hover{ color:#ff4d4d; border-color:#ff4d4d55; background:rgba(255,77,77,0.08); transform: translateY(-1px); }
+  .social-btn.dc:hover{ color:#8ea1ff; border-color:#8ea1ff55; background:rgba(88,101,242,0.1); transform: translateY(-1px); }
+
+  .divider{ width:1px; height:22px; background: var(--line); }
+
+  .search-wrap{ position:relative; width: 260px; }
+  .search-wrap input{
+    width:100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 9px 14px 9px 36px;
+    color: var(--text);
+    font-family:'JetBrains Mono'; font-size:13px;
+    outline:none;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .search-wrap input::placeholder{ color: var(--text-faint); }
+  .search-wrap input:focus{
+    border-color: var(--gold-dim);
+    box-shadow: 0 0 0 3px rgba(212,175,106,0.1);
+    background: var(--surface-2);
+  }
+  .search-wrap svg{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    width:14px; height:14px; stroke: var(--text-faint);
   }
 
-  .logo span { color: var(--accent); }
+  .hero{ max-width: 1180px; margin: 0 auto; padding: 56px 40px 40px; }
+  .hero-inner{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items:center; }
 
-  .badge {
-    font-size: 10px;
-    background: var(--accent);
-    color: #000;
-    padding: 2px 8px;
-    border-radius: 2px;
-    font-weight: 500;
-    letter-spacing: 1px;
-  }
-
-  .hero {
-    position: relative;
-    z-index: 1;
-    padding: 80px 40px 60px;
-    text-align: center;
-  }
-
-  .hero h1 {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(48px, 8vw, 96px);
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -3px;
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono';
+    font-size:11px; letter-spacing: 1.5px; text-transform:uppercase;
+    color: var(--gold); font-weight:600;
+    border: 1px solid rgba(212,175,106,0.28);
+    padding: 5px 12px; border-radius: var(--radius);
+    background: rgba(212,175,106,0.05);
     margin-bottom: 20px;
   }
+  .eyebrow::before{
+    content:''; width:6px; height:6px; border-radius:50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px rgba(127,217,168,0.8);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:0.4} }
 
-  .hero h1 .line2 { color: var(--accent); }
-
-  .hero p {
-    color: var(--muted);
-    font-size: 13px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+  h1{
+    font-family:'Sora'; font-weight:800;
+    font-size: clamp(32px, 4.4vw, 50px);
+    line-height: 1.05;
+    letter-spacing: -1.3px;
+  }
+  h1 .accent{
+    background: linear-gradient(120deg, var(--gold-bright), var(--gold), #b98f4a);
+    -webkit-background-clip: text; background-clip:text; color:transparent;
   }
 
-  .glow-line {
-    width: 1px;
-    height: 60px;
-    background: linear-gradient(to bottom, var(--accent), transparent);
-    margin: 0 auto 20px;
+  .hero p{ max-width: 480px; margin: 18px 0 0; color: var(--text-dim); font-size: 15px; line-height:1.6; }
+
+  .hero-stats{ display:flex; gap:34px; margin-top: 32px; }
+  .stat b{ display:block; font-family:'Sora'; font-size:23px; color: var(--gold-bright); font-weight:700; }
+  .stat span{ font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:1.4px; font-family:'JetBrains Mono'; }
+
+  .terminal{
+    background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow:hidden;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.7);
+  }
+  .terminal-bar{ display:flex; align-items:center; gap:7px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .terminal-bar .dot{ width:10px; height:10px; border-radius:50%; }
+  .terminal-bar .dot:nth-child(1){ background:#ff5f57; }
+  .terminal-bar .dot:nth-child(2){ background:#febc2e; }
+  .terminal-bar .dot:nth-child(3){ background:#28c840; }
+  .terminal-bar span{ margin-left:8px; font-family:'JetBrains Mono'; font-size:11px; color:var(--text-faint); }
+  .terminal-body{ padding: 18px 16px; font-family:'JetBrains Mono'; font-size: 12.5px; line-height:1.85; color: var(--text-dim); min-height: 150px; }
+  .terminal-body .t-prompt{ color: var(--gold); }
+  .terminal-body .t-ok{ color: var(--ok); }
+  .terminal-body .cursor{ display:inline-block; width:7px; height:14px; background:var(--gold-bright); animation: blink 1s step-end infinite; vertical-align:middle; margin-left:2px; }
+  @keyframes blink{ 50%{opacity:0;} }
+
+  .section{ max-width: 1180px; margin: 0 auto; padding: 10px 40px 90px; }
+
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom: 22px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  .section-head h2{ font-family:'Sora'; font-size: 19px; font-weight:700; }
+  .section-head span{ color: var(--text-faint); font-size:12.5px; font-family:'JetBrains Mono'; }
+
+  #empty-state{ display:none; text-align:center; padding: 60px 20px; color: var(--text-faint); }
+  #empty-state .glyph{ font-family:'JetBrains Mono'; font-size:28px; margin-bottom:12px; opacity:.5; }
+  #empty-state p{ font-size:13.5px; font-family:'JetBrains Mono'; }
+
+  .grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+  .card{
+    position:relative;
+    background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow:hidden;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .card:hover{ transform: translateY(-3px); border-color: var(--gold-dim); box-shadow: 0 18px 36px -20px rgba(0,0,0,0.7); }
+
+  .card-media{ position:relative; height:150px; overflow:hidden; background:#000; }
+  .card-media img{ width:100%; height:100%; object-fit:cover; transition: transform .5s ease; }
+  .card:hover .card-media img{ transform: scale(1.06); }
+  .card-media::after{ content:''; position:absolute; inset:0; background: linear-gradient(180deg, transparent 40%, rgba(7,7,10,0.92) 100%); }
+
+  .badge{
+    position:absolute; top:10px; left:10px; z-index:2;
+    background: rgba(7,7,10,0.75);
+    border: 1px solid rgba(212,175,106,0.4);
+    color: var(--gold-bright);
+    font-family:'JetBrains Mono';
+    font-size: 10px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    padding: 4px 9px; border-radius:3px;
+    backdrop-filter: blur(6px);
+    display:flex; align-items:center; gap:5px;
+  }
+  .badge::before{ content:'✓'; font-size:10px; }
+
+  .card-body{ padding: 14px 16px 16px; }
+  .card-title{ font-family:'Sora'; font-weight:700; font-size:15.5px; margin-bottom: 10px; line-height:1.3; }
+
+  .link-row{ display:flex; gap:6px; margin-bottom:11px; flex-wrap:wrap; }
+  .pill-link{
+    display:flex; align-items:center; gap:5px;
+    font-size:11.5px; font-weight:500; font-family:'JetBrains Mono';
+    padding: 6px 10px;
+    border-radius: 4px;
+    border:1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-dim);
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .pill-link:hover{ border-color: var(--gold-dim); color: var(--gold-bright); background: rgba(212,175,106,0.06); }
+  .pill-link svg{ width:11px; height:11px; stroke:currentColor; flex-shrink:0; }
+
+  .code-box{
+    position:relative;
+    background: #08080b;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 40px 10px 12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.3px;
+    color: #a9d8b8;
+    line-height:1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 80px;
+    overflow-y:auto;
   }
 
-  /* tabs */
-  .tabs-wrap {
-    position: relative;
-    z-index: 1;
-    padding: 0 40px;
-    margin-bottom: 40px;
+  .copy-btn{
+    position:absolute; top:7px; right:7px;
+    width: 27px; height:27px;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor:pointer;
+    color: var(--text-dim);
+    transition: all .18s ease;
   }
+  .copy-btn:hover{ color: var(--gold-bright); border-color: var(--gold-dim); background: rgba(212,175,106,0.08); }
+  .copy-btn svg{ width:13px; height:13px; }
+  .copy-btn.copied{ color: var(--ok); border-color: rgba(127,217,168,0.4); }
 
-  .tabs {
-    display: flex;
-    gap: 2px;
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
+  .copy-script-btn{
+    width:100%; margin-top: 10px;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    padding: 10px;
+    border-radius: 5px; border: none;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+    color: #0a0a0f;
+    font-family:'Sora'; font-weight:700; font-size:12.5px;
+    cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
   }
+  .copy-script-btn:hover{ transform: translateY(-1px); box-shadow: 0 8px 20px -8px rgba(212,175,106,0.5); filter: brightness(1.06); }
+  .copy-script-btn:active{ transform: translateY(0); }
+  .copy-script-btn svg{ width:14px; height:14px; }
+  .copy-script-btn.copied{ background: linear-gradient(135deg, #9de3ba, #6cbf90); }
 
-  .tabs::-webkit-scrollbar { display: none; }
-
-  .tab {
-    padding: 12px 20px;
-    font-size: 11px;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-    border: none;
-    background: none;
-    color: var(--muted);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: all 0.2s;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .cta-band{ max-width: 1180px; margin: 0 auto 90px; padding: 0 40px; }
+  .cta-inner{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px 28px;
+    background: linear-gradient(120deg, rgba(212,175,106,0.05), transparent 60%), var(--surface);
   }
-
-  .tab:hover { color: var(--text); }
-
-  .tab.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-
-  .tab .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--muted);
-  }
-
-  .tab.active .dot { background: var(--accent); }
-
-  /* grid */
-  .content {
-    position: relative;
-    z-index: 1;
-    padding: 0 40px 80px;
-  }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  .coming-soon {
-    text-align: center;
-    padding: 100px 0;
-    color: var(--muted);
-  }
-
-  .coming-soon h2 {
-    font-family: 'Syne', sans-serif;
-    font-size: 32px;
-    font-weight: 800;
-    color: var(--border);
-    letter-spacing: -1px;
-    margin-bottom: 10px;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 2px;
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 28px;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.2s, transform 0.2s;
-    animation: fadeUp 0.4s both;
-  }
-
-  .card:hover {
-    border-color: #333;
-    transform: translateY(-2px);
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-
-  .card:hover::before { opacity: 1; }
-
-  .card-num {
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 2px;
-    margin-bottom: 16px;
-  }
-
-  .card-name {
-    font-family: 'Syne', sans-serif;
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    letter-spacing: -0.5px;
-  }
-
-  .card-platform {
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-  }
-
-  .btn-dl {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--accent);
-    color: #000;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+  .cta-inner h3{ font-family:'Sora'; font-size:17px; font-weight:700; margin-bottom:4px; }
+  .cta-inner p{ color: var(--text-dim); font-size:13px; }
+  .cta-links{ display:flex; gap:10px; }
+  .cta-link{
+    display:flex; align-items:center; gap:8px;
     padding: 10px 16px;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.15s;
+    border-radius: 5px;
+    font-family:'Sora'; font-weight:600; font-size:13px;
+    border: 1px solid var(--line);
+    transition: all .18s ease;
   }
+  .cta-link svg{ width:16px; height:16px; }
+  .cta-link.yt{ color:#fff; background:#2a1414; border-color:#ff4d4d33; }
+  .cta-link.yt:hover{ background:#ff4d4d; color:#fff; transform: translateY(-1px); }
+  .cta-link.dc{ color:#fff; background:#171a2e; border-color:#5865f233; }
+  .cta-link.dc:hover{ background:#5865f2; color:#fff; transform: translateY(-1px); }
 
-  .btn-dl:hover {
-    background: #fff;
-    transform: translateX(2px);
+  footer{ border-top: 1px solid var(--line); padding: 24px 40px; text-align:center; color: var(--text-faint); font-size: 12px; font-family:'JetBrains Mono'; }
+  footer b{ color: var(--gold); }
+
+  @media (max-width: 900px){ .hero-inner{ grid-template-columns: 1fr; } }
+  @media (max-width: 640px){
+    header{ padding:12px 18px; flex-wrap:wrap; gap:10px; }
+    .header-right{ width:100%; justify-content:space-between; }
+    .search-wrap{ width: 100%; }
+    .hero{ padding: 40px 18px 30px; }
+    .section{ padding: 10px 18px 60px; }
+    .cta-band{ padding:0 18px; }
+    .cta-inner{ flex-direction:column; align-items:flex-start; }
   }
-
-  .btn-dl svg { flex-shrink: 0; }
-
-  .card.android .card-name { color: #a8e063; }
-  .card.android .btn-dl { background: #a8e063; }
-  .card.android::before { background: linear-gradient(90deg, transparent, #a8e063, transparent); }
-
-  .card.ios .card-name { color: var(--accent2); }
-  .card.ios .btn-dl { background: var(--accent2); }
-  .card.ios::before { background: linear-gradient(90deg, transparent, var(--accent2), transparent); }
-
-  .card.external .card-name { color: var(--accent3); }
-  .card.external .btn-dl { background: var(--accent3); }
-  .card.external::before { background: linear-gradient(90deg, transparent, var(--accent3), transparent); }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .card:nth-child(1) { animation-delay: 0.05s; }
-  .card:nth-child(2) { animation-delay: 0.1s; }
-  .card:nth-child(3) { animation-delay: 0.15s; }
-  .card:nth-child(4) { animation-delay: 0.2s; }
-  .card:nth-child(5) { animation-delay: 0.25s; }
-  .card:nth-child(6) { animation-delay: 0.3s; }
-  .card:nth-child(7) { animation-delay: 0.35s; }
-  .card:nth-child(8) { animation-delay: 0.4s; }
-  .card:nth-child(9) { animation-delay: 0.45s; }
-  .card:nth-child(10) { animation-delay: 0.5s; }
-
-  .section-label {
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  footer {
-    position: relative;
-    z-index: 1;
-    border-top: 1px solid var(--border);
-    padding: 20px 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 1px;
-  }
-
-  @media (max-width: 600px) {
-    header, .tabs-wrap, .content, footer { padding-left: 16px; padding-right: 16px; }
-    .hero { padding: 40px 16px; }
-    .hero h1 { letter-spacing: -2px; }
-  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">executor<span>.net</span></div>
-  <div class="badge">FREE</div>
+  <div class="brand">
+    <div class="brand-mark">Q</div>
+    <div>
+      <div class="brand-text">qren<span>scripts</span></div>
+      <div class="brand-sub">SCRIPT VAULT</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="social-row">
+      <a class="social-btn yt" href="https://www.youtube.com/@qrenwashere" target="_blank" rel="noopener" title="YouTube">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.4 3.5 12 3.5 12 3.5s-7.4 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c2 .6 9.4.6 9.4.6s7.4 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+      </a>
+      <a class="social-btn dc" href="https://discord.gg/KsUtSvWhNU" target="_blank" rel="noopener" title="Discord">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.7 19.7 0 0 0 15.4 3a13.6 13.6 0 0 0-.7 1.4 18.3 18.3 0 0 0-5.4 0A13.6 13.6 0 0 0 8.6 3a19.6 19.6 0 0 0-4.9 1.5C1 8.9.3 13.3.6 17.6a19.8 19.8 0 0 0 6 3 14.6 14.6 0 0 0 1.3-2.1 12.8 12.8 0 0 1-2-1c.2-.1.3-.3.5-.4a14.1 14.1 0 0 0 12 0l.5.4a12.8 12.8 0 0 1-2 1 14.6 14.6 0 0 0 1.3 2.1 19.7 19.7 0 0 0 6-3c.4-5-.9-9.4-3.9-13.2ZM8.7 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>
+      </a>
+    </div>
+    <div class="divider"></div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="Search a game..." autocomplete="off">
+    </div>
+  </div>
 </header>
 
 <div class="hero">
-  <div class="glow-line"></div>
-  <h1>ROBLOX<br><span class="line2">EXECUTORS</span></h1>
-  <p>Windows &bull; Android &bull; iOS &bull; External &bull; macOS</p>
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Live · Verified Scripts</div>
+      <h1>The <span class="accent">script vault</span><br>built by Qren.</h1>
+      <p>Every script here is written, tested and maintained by Qren. Grab the loadstring, drop it in your executor, run it.</p>
+
+      <div class="hero-stats">
+        <div class="stat"><b id="statCount">1</b><span>Scripts</span></div>
+        <div class="stat"><b>100%</b><span>Free</span></div>
+        <div class="stat"><b>24/7</b><span>Uptime</span></div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span>qren@vault: ~</span>
+      </div>
+      <div class="terminal-body">
+<span class="t-prompt">&gt;</span> fetching script...<br>
+<span class="t-prompt">&gt;</span> target: wimbledon-showdown-tennis<br>
+<span class="t-prompt">&gt;</span> status: <span class="t-ok">verified ✓</span><br>
+<span class="t-prompt">&gt;</span> loadstring(game:HttpGet(...))()<br>
+<span class="t-prompt">&gt;</span> ready to execute<span class="cursor"></span>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="tabs-wrap">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('windows', this)">
-      <span class="dot"></span> Windows
-    </button>
-    <button class="tab" onclick="switchTab('android', this)">
-      <span class="dot"></span> Android
-    </button>
-    <button class="tab" onclick="switchTab('ios', this)">
-      <span class="dot"></span> iOS
-    </button>
-    <button class="tab" onclick="switchTab('external', this)">
-      <span class="dot"></span> External
-    </button>
-    <button class="tab" onclick="switchTab('macos', this)">
-      <span class="dot"></span> macOS
-    </button>
+<div class="section">
+  <div class="section-head">
+    <h2>Script Library</h2>
+    <span id="resultCount">1 script listed</span>
   </div>
+
+  <div id="empty-state">
+    <div class="glyph">[ ]</div>
+    <p>No script found for that game yet.</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
 </div>
 
-<div class="content">
-
-  <!-- WINDOWS -->
-  <div class="panel active" id="panel-windows">
-    <div class="section-label">Windows Executors</div>
-    <div class="grid">
-      <div class="card">
-        <div class="card-num">01 / WIN</div>
-        <div class="card-name">Bunni</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://gofile.io/d/JzrHU7" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">02 / WIN</div>
-        <div class="card-name">Swift</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://getswift.vip/download" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">03 / WIN</div>
-        <div class="card-name">Velocity</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://fileupdown.com/05f3ba575016f584?pt=WXY2emw1UVRqQ29XU01jdEJDT1BtMVpaU0RkcWNUYzNkMHRCZEVWb05teEdaak4zYVVFOVBRPT0%3D" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">04 / WIN</div>
-        <div class="card-name">Yub X</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://yub-x.net/download" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">05 / WIN</div>
-        <div class="card-name">Lx63</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://gofile.io/d/Z2nAno" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">06 / WIN</div>
-        <div class="card-name">Xeno</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://www.xeno.onl/install?hash=723d70e3bf1b4166a771e28cc44913018857bed17dd94f1fa0f051a33ea3e13e" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">07 / WIN</div>
-        <div class="card-name">Ronix</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://wrdcdn.net/r/154522/1776624538288/Ronix-Installer.exe" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">08 / WIN</div>
-        <div class="card-name">Drift</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://wrdcdn.net/r/118757/1775168720019/Release1.1.3.zip" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">09 / WIN</div>
-        <div class="card-name">Valex</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://valex.io/" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Website
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">10 / WIN</div>
-        <div class="card-name">Trigon Evo</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/jwmwp9xhriyqkql/Trigon_Evo_0.2.6.exe/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">11 / WIN</div>
-        <div class="card-name">JJSploit</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://github.com/wcrddn/wcrddn.github.io/raw/refs/heads/main/perm/jjsploit_8.17.7_x64_en-US.msi" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">12 / WIN</div>
-        <div class="card-name">Solara</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://getsolara.dev/download/static/files/BootstrapperNew.exe" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card">
-        <div class="card-num">13 / WIN</div>
-        <div class="card-name">Fluxusz</div>
-        <div class="card-platform">Windows • Free</div>
-        <a class="btn-dl" href="https://filedm.com/5ZSUg" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
+<div class="cta-band">
+  <div class="cta-inner">
+    <div>
+      <h3>Join the community</h3>
+      <p>New scripts, updates and requests drop first on Discord & YouTube.</p>
+    </div>
+    <div class="cta-links">
+      <a class="cta-link yt" href="https://www.youtube.com/@qrenwashere" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.4 3.5 12 3.5 12 3.5s-7.4 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c2 .6 9.4.6 9.4.6s7.4 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+        YouTube
+      </a>
+      <a class="cta-link dc" href="https://discord.gg/KsUtSvWhNU" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.7 19.7 0 0 0 15.4 3a13.6 13.6 0 0 0-.7 1.4 18.3 18.3 0 0 0-5.4 0A13.6 13.6 0 0 0 8.6 3a19.6 19.6 0 0 0-4.9 1.5C1 8.9.3 13.3.6 17.6a19.8 19.8 0 0 0 6 3 14.6 14.6 0 0 0 1.3-2.1 12.8 12.8 0 0 1-2-1c.2-.1.3-.3.5-.4a14.1 14.1 0 0 0 12 0l.5.4a12.8 12.8 0 0 1-2 1 14.6 14.6 0 0 0 1.3 2.1 19.7 19.7 0 0 0 6-3c.4-5-.9-9.4-3.9-13.2ZM8.7 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>
+        Discord
+      </a>
     </div>
   </div>
-
-  <!-- ANDROID -->
-  <div class="panel" id="panel-android">
-    <div class="section-label">Android Executors</div>
-    <div class="grid">
-      <div class="card android">
-        <div class="card-num">01 / APK</div>
-        <div class="card-name">Arceus X</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://android.spdmteam.com/" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">02 / APK</div>
-        <div class="card-name">Krnl</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://krnl.filenetwork.vip/file/krnl_release_2.697.926_2025.11.2_53.apk" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">03 / APK</div>
-        <div class="card-name">Codex</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/gc3ny8s4i1novvr/Codex+v2.717.apk/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">04 / APK</div>
-        <div class="card-name">Delta</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://delta.filenetwork.vip/file/Delta-2.718.1110.apk" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">05 / APK</div>
-        <div class="card-name">Rift</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/a53ob60j5m1ddhs/Rift+3.3.0.apk/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">06 / APK</div>
-        <div class="card-name">Ronix MB</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/gl89ib0yc9h14f5/Ronix_64Bits-2.711.876.apk/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">07 / APK</div>
-        <div class="card-name">Evon</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://evon.cc/android/dl-a/Evon.apk" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card android">
-        <div class="card-num">08 / APK</div>
-        <div class="card-name">Cryptic</div>
-        <div class="card-platform">Android • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/p2bnbixk4pxpl25/Cryptic_APK_2.710.707.apk/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- IOS -->
-  <div class="panel" id="panel-ios">
-    <div class="section-label">iOS Executors</div>
-    <div class="grid">
-      <div class="card ios">
-        <div class="card-num">01 / IPA</div>
-        <div class="card-name">Delta</div>
-        <div class="card-platform">iOS • Free</div>
-        <a class="btn-dl" href="https://deltaexploits.gg/delta-executor-ios" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card ios">
-        <div class="card-num">02 / IPA</div>
-        <div class="card-name">Arceus X</div>
-        <div class="card-platform">iOS • Free</div>
-        <a class="btn-dl" href="https://ios.spdmteam.com" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card ios">
-        <div class="card-num">03 / IPA</div>
-        <div class="card-name">Codex</div>
-        <div class="card-platform">iOS • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/7afzer5xxo1110n/Codex_2.674.782.ipa/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card ios">
-        <div class="card-num">04 / IPA</div>
-        <div class="card-name">Cryptic</div>
-        <div class="card-platform">iOS • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/okr6d1frv52l9zo/Cryptic_2.668.658+iOS.ipa/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card ios">
-        <div class="card-num">05 / IPA</div>
-        <div class="card-name">Ronix</div>
-        <div class="card-platform">iOS • Free</div>
-        <a class="btn-dl" href="https://www.mediafire.com/file/vvp6w3owaug6h7z/Ronix_2.711.871.ipa/file" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- EXTERNAL -->
-  <div class="panel" id="panel-external">
-    <div class="section-label">External Executors</div>
-    <div class="grid">
-      <div class="card external">
-        <div class="card-num">01 / EXT</div>
-        <div class="card-name">Valex</div>
-        <div class="card-platform">External • Free</div>
-        <a class="btn-dl" href="https://github.com/1Softworks/assets/raw/refs/heads/main/Valex_External.zip" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-      <div class="card external">
-        <div class="card-num">02 / EXT</div>
-        <div class="card-name">TNG</div>
-        <div class="card-platform">External • Free</div>
-        <a class="btn-dl" href="https://zufile.com/download/Bp51qrSH31" target="_blank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- MACOS -->
-  <div class="panel" id="panel-macos">
-    <div class="coming-soon">
-      <h2>COMING SOON</h2>
-      <p style="color: var(--muted); font-size: 11px; letter-spacing: 2px;">macOS executors are being added</p>
-    </div>
-  </div>
-
 </div>
 
 <footer>
-  <span>executor.net</span>
-  <span style="color: var(--border)">all executors are free</span>
+  This site is maintained by <b>qren</b>. Use scripts at your own risk.
 </footer>
 
 <script>
-  function switchTab(id, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
-    document.getElementById('panel-' + id).classList.add('active')
-    btn.classList.add('active')
+  const scripts = [
+    {
+      game: "Wimbledon Showdown Tennis",
+      gameLink: "https://www.roblox.com/tr/games/9463737803/Wimbledon-Tennis-Showdown",
+      ugcLink: "https://www.roblox.com/tr/catalog/76560300381067/Emirates-Camera",
+      image: "https://i.imgur.com/zkMlbl1.jpeg",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/qrenoxy/wimbledonshowdownugcscript/refs/heads/main/qren"))()'
+    }
+  ];
 
-    // re-trigger animations
-    const cards = document.querySelectorAll('#panel-' + id + ' .card')
-    cards.forEach((c, i) => {
-      c.style.animation = 'none'
-      c.offsetHeight
-      c.style.animation = `fadeUp 0.4s ${i * 0.05}s both`
-    })
+  const grid = document.getElementById('grid');
+  const emptyState = document.getElementById('empty-state');
+  const resultCount = document.getElementById('resultCount');
+  const statCount = document.getElementById('statCount');
+  const searchInput = document.getElementById('searchInput');
+
+  statCount.textContent = scripts.length;
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
+
+  function render(list){
+    grid.innerHTML = '';
+    if(list.length === 0){
+      emptyState.style.display = 'block';
+      resultCount.textContent = '0 scripts listed';
+      return;
+    }
+    emptyState.style.display = 'none';
+    resultCount.textContent = list.length + (list.length === 1 ? ' script listed' : ' scripts listed');
+
+    list.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-media">
+          <span class="badge">Verified</span>
+          <img src="${item.image}" alt="${escapeHtml(item.game)}">
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(item.game)}</div>
+          <div class="link-row">
+            <a class="pill-link" href="${item.gameLink}" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Game
+            </a>
+            <a class="pill-link" href="${item.ugcLink}" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              UGC Item
+            </a>
+          </div>
+          <div class="code-box" id="code-${idx}">
+            <button class="copy-btn" data-idx="${idx}" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            ${escapeHtml(item.code)}
+          </div>
+          <button class="copy-script-btn" data-idx="${idx}">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Script
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.querySelectorAll('.copy-btn, .copy-script-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = btn.getAttribute('data-idx');
+        const code = list[idx].code;
+        navigator.clipboard.writeText(code).then(() => {
+          const originalHTML = btn.innerHTML;
+          btn.classList.add('copied');
+          if(btn.classList.contains('copy-script-btn')){
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+          } else {
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+          }
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = originalHTML;
+          }, 1600);
+        });
+      });
+    });
+  }
+
+  render(scripts);
+
+  searchInput.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = scripts.filter(s => s.game.toLowerCase().includes(q));
+    render(filtered);
+  });
 </script>
 
 </body>
